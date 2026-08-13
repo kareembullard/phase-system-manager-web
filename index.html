@@ -64,7 +64,8 @@
   .filter-toolbar-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
 
   ul.entities { list-style: none; margin: 0; padding: 0; }
-  li.entity { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .9rem; margin-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+  li.entity { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .9rem; margin-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; cursor: pointer; }
+  li.entity:hover { border-color: var(--accent); }
   li.entity .main { font-weight: 600; font-size: .92rem; }
   li.entity .meta { font-size: .78rem; color: var(--text-dim); }
   li.entity .actions { display: flex; gap: .4rem; }
@@ -436,6 +437,7 @@ function pillGroup(label, values, stateSet, onChange, formatLabel) {
 function taskRow(t, opts) {
   opts = opts || {};
   const li = document.createElement("li"); li.className = "entity";
+  li.addEventListener("click", () => openTaskForm(t.id));
   const left = document.createElement("div");
   left.innerHTML = `<div class="main"></div><div class="meta"></div>`;
   left.querySelector(".main").textContent = t.title;
@@ -450,17 +452,15 @@ function taskRow(t, opts) {
   left.insertAdjacentHTML("beforeend", tag(PRIORITY_LABELS[t.priority], PRIORITY_CLASS[t.priority]) + tag(t.status, STATUS_CLASS[t.status]));
   li.appendChild(left);
   const actions = document.createElement("div"); actions.className = "actions";
-  const editBtn = document.createElement("button");
-  editBtn.className = "btn small"; editBtn.textContent = "Edit";
-  editBtn.addEventListener("click", () => openTaskForm(t.id));
   const delBtn = document.createElement("button");
   delBtn.className = "btn small danger"; delBtn.textContent = "Delete";
-  delBtn.addEventListener("click", () => {
+  delBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
     if (!confirm(`Delete "${t.title}"?`)) return;
     state.tasks = state.tasks.filter(x => x.id !== t.id);
     saveState(); render();
   });
-  actions.append(editBtn, delBtn);
+  actions.append(delBtn);
   li.appendChild(actions);
   return li;
 }
